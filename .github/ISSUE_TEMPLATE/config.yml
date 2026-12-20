@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Issue 提交规范
+    url: https://github.com/Moekotori/ECHO/blob/main/.github/ISSUE_POLICY.md
+    about: 开源本是为爱发电,提问请勿阴阳怪气

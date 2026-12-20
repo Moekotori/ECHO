@@ -1,0 +1,31 @@
+name: 使用提问
+description: 找不到设置，或不清楚某个功能怎么用
+labels: ["question"]
+body:
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: 提交须知
+      options:
+        - label: 开源本是为爱发电,提问请勿阴阳怪气
+          required: true
+  - type: markdown
+    attributes:
+      value: |
+        [查看完整规范](https://github.com/Moekotori/ECHO/blob/main/.github/ISSUE_POLICY.md) · [搜索已有 Issue](https://github.com/Moekotori/ECHO/issues?q=is%3Aissue)
+
+        一条 Issue 只说一件事。截图和日志请遮住个人路径、账号、令牌和配对信息。
+  - type: textarea
+    id: question
+    attributes:
+      label: 你想做什么，卡在哪一步？
+      description: 如果已经试过一些方法，可以一起写上。
+      placeholder: 准备换电脑，音乐文件已经复制过去了。社区版的歌单和收藏要怎么迁移？
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: ECHO 版本和操作系统
+      description: 请区分社区版和 Steam 版。自行编译的请注明提交号。
+      placeholder: 例如社区版 26.12.19，Windows 11

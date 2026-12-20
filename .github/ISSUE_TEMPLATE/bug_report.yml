@@ -1,37 +1,43 @@
-name: 问题反馈
-description: 报告使用 ECHO 时遇到的问题
+name: 反馈故障
+description: 播放、曲库、歌词或界面等功能出现异常
+labels: ["bug"]
 body:
-  - type: markdown
-    attributes:
-      value: 提交前请先搜索已有 issue，避免重复反馈。
   - type: checkboxes
     id: confirmation
     attributes:
-      label: 提交确认
+      label: 提交须知
       options:
-        - label: 请确认您的视力没有问题且素质达标
+        - label: 开源本是为爱发电,提问请勿阴阳怪气
           required: true
+  - type: markdown
+    attributes:
+      value: |
+        [查看完整规范](https://github.com/Moekotori/ECHO/blob/main/.github/ISSUE_POLICY.md) · [搜索已有 Issue](https://github.com/Moekotori/ECHO/issues?q=is%3Aissue)
+
+        一条 Issue 只说一件事。截图和日志请遮住个人路径、账号、令牌和配对信息。
+  - type: input
+    id: environment
+    attributes:
+      label: ECHO 版本和操作系统
+      description: 请区分社区版和 Steam 版。自行编译的请注明提交号。
+      placeholder: 例如社区版 26.12.19，Windows 11
+    validations:
+      required: true
   - type: textarea
     id: description
     attributes:
-      label: 问题描述
-      description: 遇到了什么问题？正常情况下应该是什么样？
+      label: 出了什么问题？
+      description: 写下实际发生的情况和预期结果。有报错的话请贴出原文。
+      placeholder: 暂停后把进度条拖到第二段，桌面歌词还停在第一段。恢复播放后才跳到第二段。
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 复现步骤
-      description: 简单说明出问题前做了什么；不确定如何复现也可以直接描述现象。
-  - type: textarea
-    id: environment
-    attributes:
-      label: 使用环境
-      value: |
-        - ECHO 版本：
-        - 操作系统：
+      label: 出问题前做了什么？
+      description: 能复现就按顺序写步骤。偶发问题写下当时的操作和大概出现过几次就行。
   - type: textarea
     id: attachments
     attributes:
-      label: 截图或日志（可选）
-      description: 有助于说明问题时再附上。
+      label: 补充信息
+      description: 播放问题请注明输出模式和设备型号。可附相关截图、短录屏或几行日志。

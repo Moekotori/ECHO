@@ -1,0 +1,37 @@
+name: 功能建议
+description: 提出新功能，或改进现有操作
+labels: ["enhancement"]
+body:
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: 提交须知
+      options:
+        - label: 开源本是为爱发电,提问请勿阴阳怪气
+          required: true
+  - type: markdown
+    attributes:
+      value: |
+        [查看完整规范](https://github.com/Moekotori/ECHO/blob/main/.github/ISSUE_POLICY.md) · [搜索已有 Issue](https://github.com/Moekotori/ECHO/issues?q=is%3Aissue)
+
+        一条 Issue 只说一件事。截图和日志请遮住个人路径、账号、令牌和配对信息。
+  - type: textarea
+    id: use_case
+    attributes:
+      label: 什么情况下需要这个功能？
+      placeholder: 我常在耳机和音箱之间切换，两边合适的音量差很多，每次都得手动调。
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 希望怎么改？
+      description: 说清楚希望操作后有什么结果就行，不需要写实现方案。
+      placeholder: 希望 ECHO 记住每个输出设备上次用的音量，切回去时自动恢复。
+    validations:
+      required: true
+  - type: input
+    id: edition
+    attributes:
+      label: 适用版本
+      placeholder: 社区版、Steam 版，或两版都需要
