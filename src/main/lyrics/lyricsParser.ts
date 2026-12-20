@@ -496,7 +496,7 @@ const looksLikeEnglishLyricText = (value: string): boolean => {
   const totalWordLength = normalizedWords.reduce((total, word) => total + word.length, 0);
   const averageWordLength = totalWordLength / normalizedWords.length;
   const hasLongWord = normalizedWords.some((word) => word.length >= 5);
-  return signalCount >= 1 && hasLongWord && averageWordLength >= 4;
+  return hasLongWord && (signalCount >= 3 || (signalCount >= 1 && averageWordLength >= 4));
 };
 
 const looksLikeTranslationText = (primaryText: string, value: string): boolean => {
@@ -564,8 +564,8 @@ const primaryLineScore = (line: LyricLine): number => {
   return score;
 };
 
-const selectPrimaryLineIndex = (group: LyricLine[]): number => {
-  const englishPrimaryIndex = group.findIndex((line, index) => {
+const findEnglishPrimaryIndex = (group: LyricLine[]): number =>
+  group.findIndex((line, index) => {
     const text = normalizeLineText(line.text) ?? '';
     return (
       looksLikeEnglishLyricText(text) &&
@@ -579,8 +579,32 @@ const selectPrimaryLineIndex = (group: LyricLine[]): number => {
       })
     );
   });
+
+const selectPrimaryLineIndex = (group: LyricLine[], preferLatinPrimary = false): number => {
+  const englishPrimaryIndex = findEnglishPrimaryIndex(group);
   if (englishPrimaryIndex >= 0) {
     return englishPrimaryIndex;
+  }
+
+  if (preferLatinPrimary) {
+    const latinPrimaryIndex = group.findIndex((line, index) => {
+      const text = normalizeLineText(line.text) ?? '';
+      return (
+        hasLatin(text) &&
+        !hasEastAsianScript(text) &&
+        group.some((candidate, candidateIndex) => {
+          if (candidateIndex === index) {
+            return false;
+          }
+
+          const candidateText = normalizeLineText(candidate.text) ?? '';
+          return looksLikeTranslationText(text, candidateText);
+        })
+      );
+    });
+    if (latinPrimaryIndex >= 0) {
+      return latinPrimaryIndex;
+    }
   }
 
   let primaryIndex = 0;
@@ -597,12 +621,12 @@ const selectPrimaryLineIndex = (group: LyricLine[]): number => {
   return primaryIndex;
 };
 
-const collapseTimestampGroup = (group: LyricLine[]): LyricLine[] => {
+const collapseTimestampGroup = (group: LyricLine[], preferLatinPrimary = false): LyricLine[] => {
   if (group.length <= 1) {
     return group;
   }
 
-  const primaryIndex = selectPrimaryLineIndex(group);
+  const primaryIndex = selectPrimaryLineIndex(group, preferLatinPrimary);
   const primary = group[primaryIndex];
   const usedFields = new Set<'romanization' | 'translation'>();
   const collapsed: LyricLine = { ...primary };
@@ -661,15 +685,15 @@ export const normalizeSyncedLyricAlternates = (lines: LyricLine[]): LyricLine[] 
     return lines;
   }
 
-  const normalized: LyricLine[] = [];
+  const entries: Array<LyricLine | LyricLine[]> = [];
   let group: LyricLine[] = [];
   for (const line of lines) {
     if (line.timeMs < 0) {
       if (group.length > 0) {
-        normalized.push(...collapseTimestampGroup(group));
+        entries.push(group);
         group = [];
       }
-      normalized.push(line);
+      entries.push(line);
       continue;
     }
 
@@ -678,12 +702,29 @@ export const normalizeSyncedLyricAlternates = (lines: LyricLine[]): LyricLine[] 
       continue;
     }
 
-    normalized.push(...collapseTimestampGroup(group));
+    entries.push(group);
     group = [line];
   }
 
   if (group.length > 0) {
-    normalized.push(...collapseTimestampGroup(group));
+    entries.push(group);
+  }
+
+  const hasKanaOrHangul = lines.some((line) => {
+    const text = normalizeLineText(line.text) ?? '';
+    return hasKana(text) || hasHangul(text);
+  });
+  const preferLatinPrimary =
+    !hasKanaOrHangul &&
+    entries.some((entry) => Array.isArray(entry) && entry.length > 1 && findEnglishPrimaryIndex(entry) >= 0);
+
+  const normalized: LyricLine[] = [];
+  for (const entry of entries) {
+    if (Array.isArray(entry)) {
+      normalized.push(...collapseTimestampGroup(entry, preferLatinPrimary));
+    } else {
+      normalized.push(entry);
+    }
   }
 
   return normalized;

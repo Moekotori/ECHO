@@ -685,6 +685,98 @@ describe('lyricsParser', () => {
     ]);
   });
 
+  it('keeps short-word English sentences and short English lines as primary in bilingual English-Chinese LRC', () => {
+    const lyrics = providerResultToTrackLyrics(
+      { title: 'Song', artist: 'Artist' },
+      {
+        provider: 'local',
+        providerLyricsId: 'local:en-zh-issue-155',
+        title: 'Song',
+        artist: 'Artist',
+        album: null,
+        durationSeconds: null,
+        instrumental: false,
+        plainLyrics: null,
+        syncedLyrics: [
+          '[00:00.000]Bet you thought we\'d stop, you already know we kept it going',
+          '[00:00.000]想必你以为我们会停下 你早知道我们一路不停',
+          '[00:12.804]Bacon!',
+          '[00:12.804]培根！',
+          '[00:17.349]In my bag daily when I ch-ch, tote Glocks',
+          '[00:17.349]格洛克手枪每天都在我包里ch-ch作响',
+          '[00:23.501](Halcali Bacon)',
+          '[00:23.501]（HALCALI 培根）',
+          '[00:30.308]Melatonin',
+          '[00:30.308]褪黑素',
+          "[01:25.785]You called them crazy, God, I hate the way I called 'em crazy too",
+          '[01:25.785]而你却说骂她们是疯女人 太可恨 我终究还是被你这话术唬住',
+        ].join('\n'),
+      },
+      1,
+    );
+
+    expect(lyrics?.lines).toEqual([
+      {
+        timeMs: 0,
+        text: "Bet you thought we'd stop, you already know we kept it going",
+        translation: '想必你以为我们会停下 你早知道我们一路不停',
+      },
+      {
+        timeMs: 12804,
+        text: 'Bacon!',
+        translation: '培根！',
+      },
+      {
+        timeMs: 17349,
+        text: 'In my bag daily when I ch-ch, tote Glocks',
+        translation: '格洛克手枪每天都在我包里ch-ch作响',
+      },
+      {
+        timeMs: 23501,
+        text: '(Halcali Bacon)',
+        translation: '（HALCALI 培根）',
+      },
+      {
+        timeMs: 30308,
+        text: 'Melatonin',
+        translation: '褪黑素',
+      },
+      {
+        timeMs: 85785,
+        text: "You called them crazy, God, I hate the way I called 'em crazy too",
+        translation: '而你却说骂她们是疯女人 太可恨 我终究还是被你这话术唬住',
+      },
+    ]);
+  });
+
+  it('keeps capitalized Japanese romaji as romanization when paired with Han lyrics', () => {
+    const lyrics = providerResultToTrackLyrics(
+      { title: 'Song', artist: 'Artist' },
+      {
+        provider: 'local',
+        providerLyricsId: 'local:ja-romaji-cap',
+        title: 'Song',
+        artist: 'Artist',
+        album: null,
+        durationSeconds: null,
+        instrumental: false,
+        plainLyrics: null,
+        syncedLyrics: [
+          '[00:01.00]Suimin',
+          '[00:01.00]睡眠',
+          '[00:05.00]Tokyo',
+          '[00:05.00]東京',
+        ].join('\n'),
+      },
+      1,
+    );
+
+    expect(lyrics?.lines).toEqual([
+      { timeMs: 1000, text: '睡眠', romanization: 'Suimin' },
+      { timeMs: 5000, text: '東京', romanization: 'Tokyo' },
+    ]);
+  });
+
   it('does not merge synced provider romanization with larger provider timestamp drift', () => {
     const lyrics = providerResultToTrackLyrics(
       { title: 'Song', artist: 'Artist' },
