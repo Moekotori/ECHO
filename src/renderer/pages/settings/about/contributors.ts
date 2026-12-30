@@ -9,6 +9,7 @@ export const contributorIds = [
   'uright008',
   'bailuoqi',
   'ChunchunOwO',
+  'Apeuriox',
   'SakuraChiyo0v0',
   'XUN07210721',
   'YuMinSaMa',
